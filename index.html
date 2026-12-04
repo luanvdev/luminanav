@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Busca</title>
+<style>
+  :root{
+    --fundo:#eef3f6;
+    --texto:#14303d;
+    --suave:#5b7280;
+    --borda:#b9cad3;
+    --campo:#ffffff;
+    --destaque:#0f766e;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --fundo:#10202a;
+      --texto:#e4eef2;
+      --suave:#8fa8b4;
+      --borda:#2f4856;
+      --campo:#17303d;
+      --destaque:#2dd4bf;
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:24px;
+    background:var(--fundo);color:var(--texto);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  h1{font-size:2rem;font-weight:600;margin:0 0 20px}
+  form{display:flex;gap:8px;width:100%;max-width:520px}
+  #q{
+    flex:1;min-width:0;padding:13px 14px;font-size:16px;
+    border:1px solid var(--borda);border-radius:10px;
+    background:var(--campo);color:var(--texto);
+  }
+  button{
+    padding:13px 18px;font-size:16px;font-weight:600;cursor:pointer;
+    border:0;border-radius:10px;background:var(--destaque);color:#fff;
+  }
+  @media (prefers-color-scheme: dark){ button{color:#06231f} }
+  #q:focus-visible,button:focus-visible,.motores input:focus-visible{
+    outline:3px solid var(--destaque);outline-offset:2px;
+  }
+  .motores{
+    margin:16px 0 0;padding:0;border:0;
+    display:flex;gap:18px;flex-wrap:wrap;justify-content:center;
+    font-size:15px;color:var(--suave);
+  }
+  .motores label{cursor:pointer;display:flex;align-items:center;gap:6px}
+</style>
+</head>
+<body>
+<h1>Busca</h1>
+
+<form id="f">
+  <input id="q" type="search" placeholder="O que você quer pesquisar?" aria-label="Pesquisar" autofocus required>
+  <button type="submit">Buscar</button>
+</form>
+
+<fieldset class="motores">
+  <legend class="sr" style="position:absolute;left:-9999px">Buscador</legend>
+  <label><input type="radio" name="m" value="ddg" checked> DuckDuckGo</label>
+  <label><input type="radio" name="m" value="bing"> Bing</label>
+  <label><input type="radio" name="m" value="brave"> Brave</label>
+</fieldset>
+
+<script>
+  var urls = {
+    ddg:   "https://duckduckgo.com/?q=",
+    bing:  "https://www.bing.com/search?q=",
+    brave: "https://search.brave.com/search?q="
+  };
+
+  // Lembra o buscador escolhido da última vez
+  try {
+    var salvo = localStorage.getItem("motor");
+    if (salvo && urls[salvo]) {
+      document.querySelector('input[name="m"][value="' + salvo + '"]').checked = true;
+    }
+  } catch (e) {}
+
+  document.getElementById("f").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var motor = document.querySelector('input[name="m"]:checked').value;
+    try { localStorage.setItem("motor", motor); } catch (e) {}
+    var termo = encodeURIComponent(document.getElementById("q").value.trim());
+    window.location.href = urls[motor] + termo;
+  });
+</script>
+</body>
+</html>
